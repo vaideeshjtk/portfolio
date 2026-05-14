@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vaideesh J — Cloud Practice Lead</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=IBM+Plex+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04080F;
+  --bg2:#07101F;
+  --surface:#0B1628;
+  --surface2:#101E35;
+  --border:rgba(255,255,255,0.055);
+  --border2:rgba(255,255,255,0.11);
+  --accent:#00C896;
+  --accent2:#F0A030;
+  --accent3:#4A9EF5;
+  --text:#EDE8DC;
+  --muted:#5E7094;
+  --muted2:#8A9BB8;
+  --font-display:'Cormorant Garamond',serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --font-body:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.7;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CURSOR */
+.cursor{
+  position:fixed;width:10px;height:10px;
+  background:var(--accent);border-radius:50%;
+  pointer-events:none;z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,width 0.3s,height 0.3s,opacity 0.3s;
+  mix-blend-mode:screen;
+}
+.cursor-ring{
+  position:fixed;width:36px;height:36px;
+  border:1px solid rgba(0,200,150,0.4);border-radius:50%;
+  pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.18s ease-out,width 0.3s,height 0.3s;
+}
+body:hover .cursor{opacity:1}
+
+/* NOISE OVERLAY */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.4;
+}
+
+/* PROGRESS BAR */
+#progress{
+  position:fixed;top:0;left:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  z-index:1000;width:0%;transition:width 0.1s;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  padding:1.4rem 3rem;
+  display:flex;justify-content:space-between;align-items:center;
+  transition:background 0.4s,backdrop-filter 0.4s,border-bottom 0.4s;
+}
+nav.scrolled{
+  background:rgba(4,8,15,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:var(--font-mono);
+  font-size:0.82rem;
+  color:var(--accent);
+  letter-spacing:0.05em;
+  text-decoration:none;
+}
+.nav-links{
+  display:flex;gap:2.5rem;list-style:none;
+}
+.nav-links a{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--muted2);
+  text-decoration:none;
+  transition:color 0.2s;
+  position:relative;
+}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-3px;left:0;right:100%;
+  height:1px;background:var(--accent);transition:right 0.3s;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a:hover::after{right:0}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:0 3rem 5rem;
+  position:relative;
+  overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 70% 40%, rgba(0,200,150,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 70%, rgba(74,158,245,0.03) 0%, transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+.hero-tag{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  color:var(--accent);
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  margin-bottom:1.5rem;
+  opacity:0;
+  animation:fadeUp 0.8s 0.2s forwards;
+  display:flex;align-items:center;gap:10px;
+}
+.hero-tag::before{
+  content:'';display:block;width:30px;height:1px;background:var(--accent);
+}
+.hero-name{
+  font-family:var(--font-display);
+  font-size:clamp(5rem, 13vw, 12rem);
+  font-weight:600;
+  line-height:0.9;
+  letter-spacing:-0.03em;
+  margin-bottom:0.3em;
+  opacity:0;
+  animation:fadeUp 1s 0.4s forwards;
+}
+.hero-name em{
+  font-style:italic;
+  color:transparent;
+  -webkit-text-stroke:1px rgba(237,232,220,0.3);
+}
+.hero-role{
+  font-family:var(--font-mono);
+  font-size:clamp(0.8rem, 1.5vw, 1rem);
+  color:var(--muted2);
+  letter-spacing:0.08em;
+  margin-bottom:2.5rem;
+  opacity:0;
+  animation:fadeUp 0.8s 0.7s forwards;
+}
+.hero-role span{color:var(--accent2)}
+.hero-bottom{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  opacity:0;animation:fadeUp 0.8s 0.9s forwards;
+}
+.hero-desc{
+  max-width:480px;
+  font-size:1.05rem;
+  color:var(--muted2);
+  font-weight:300;
+  line-height:1.7;
+}
+.hero-desc strong{color:var(--text);font-weight:400}
+.hero-ctas{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;
+}
+.btn{
+  font-family:var(--font-mono);
+  font-size:0.72rem;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  padding:12px 24px;
+  border-radius:3px;
+  text-decoration:none;
+  transition:all 0.25s;
+  cursor:none;
+}
+.btn-primary{
+  background:var(--accent);
+  color:#04080F;
+  font-weight:500;
+}
+.btn-primary:hover{background:#00E5AB;transform:translateY(-2px)}
+.btn-ghost{
+  border:1px solid var(--border2);
+  color:var(--muted2);
+}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.hero-scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:0.62rem;
+  color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:fadeIn 1s 1.8s both;
+}
+.scroll-line{
+  width:1px;height:40px;
+  background:linear-gradient(to bottom,transparent,var(--accent));
+  animation:scrollDown 2s infinite;
+}
+
+/* SECTION BASE */
+section{padding:8rem 3rem;position:relative;z-index:2}
+.section-label{
+  font-family:var(--font-mono);font-size:0.7rem;
+  color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;
+  margin-bottom:1rem;display:flex;align-items:center;gap:10px;
+}
+.section-label::before{content:'';display:block;width:24px;height:1px;background:var(--accent)}
+.section-title{
+  font-family:var(--font-display);
+  font-size:clamp(2.4rem,5vw,4.5rem);
+  font-weight:600;
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  margin-bottom:1rem;
+}
+.divider{
+  width:100%;height:1px;
+  background:var(--border);
+  margin:0;
+}
+
+/* ABOUT */
+#about .about-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6rem;
+  align-items:start;
+  margin-top:4rem;
+}
+.about-text p{
+  color:var(--muted2);font-weight:300;
+  font-size:1.05rem;margin-bottom:1.2rem;line-height:1.8;
+}
+.about-text p strong{color:var(--text);font-weight:400}
+.about-text p em{color:var(--accent2);font-style:normal}
+.stats-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:1px;
+  background:var(--border);border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+}
+.stat-box{
+  background:var(--surface);padding:2rem 1.5rem;
+  transition:background 0.2s;
+}
+.stat-box:hover{background:var(--surface2)}
+.stat-num{
+  font-family:var(--font-display);
+  font-size:3rem;font-weight:700;
+  color:var(--text);line-height:1;
+  margin-bottom:0.4rem;
+}
+.stat-num span{color:var(--accent);font-size:2rem}
+.stat-label{
+  font-family:var(--font-mono);
+  font-size:0.68rem;color:var(--muted);
+  letter-spacing:0.1em;text-transform:uppercase;
+}
+
+/* EXPERIENCE TIMELINE */
+#experience .timeline{
+  margin-top:4rem;
+  position:relative;
+  padding-left:3rem;
+}
+#experience .timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;
+  width:1px;background:var(--border2);
+}
+.timeline-item{
+  position:relative;margin-bottom:4rem;
+  opacity:0;transform:translateX(-20px);
+  transition:opacity 0.6s,transform 0.6s;
+}
+.timeline-item.visible{opacity:1;transform:translateX(0)}
+.timeline-dot{
+  position:absolute;left:-3.45rem;top:0.3rem;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent);
+  transition:background 0.2s;
+}
+.timeline-item:hover .timeline-dot{background:var(--accent)}
+.timeline-period{
+  font-family:var(--font-mono);font-size:0.68rem;
+  color:var(--accent);letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:0.5rem;
+}
+.timeline-role{
+  font-family:var(--font-display);font-size:1.7rem;
+  font-weight:600;letter-spacing:-0.01em;margin-bottom:0.3rem;
+}
+.timeline-company{
+  font-family:var(--font-mono);font-size:0.78rem;
+  color:var(--accent2);letter-spacing:0.05em;margin-bottom:1rem;
+}
+.timeline-desc{
+  color:var(--muted2);font-size:0.95rem;font-weight:300;
+  line-height:1.75;max-width:650px;margin-bottom:1rem;
+}
+.timeline-tags{
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.tag{
+  font-family:var(--font-mono);font-size:0.65rem;
+  letter-spacing:0.08em;text-transform:uppercase;
+  padding:4px 12px;border-radius:2px;
+  border:1px solid var(--border2);color:var(--muted2);
+  transition:all 0.2s;
+}
+.tag:hover{border-color:var(--accent);color:var(--accent)}
+
+/* SKILLS */
+#skills .skills-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+  border-radius:8px;overflow:hidden;
+  margin-top:4rem;
+}
+.skill-group{
+  background:var(--surface);
+  padding:2rem 1.75rem;
+  transition:background 0.2s;
+}
+.skill-group:hover{background:var(--surface2)}
+.skill-group-name{
+  font-family:var(--font-mono);font-size:0.68rem;
+  color:var(--accent);letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:8px;
+}
+.skill-group-name::after{content:'';flex:1;height:1px;background:var(--border2)}
+.skill-items{
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.skill-item{
+  font-family:var(--font-mono);font-size:0.72rem;
+  color:var(--text);padding:5px 12px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:2px;transition:all 0.2s;
+}
+.skill-item:hover{border-color:var(--accent);color:var(--accent)}
+
+/* CERTIFICATIONS */
+#certifications{background:var(--bg2)}
+#certifications .certs-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:16px;margin-top:4rem;
+}
+.cert-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1.75rem;
+  position:relative;overflow:hidden;
+  transition:border-color 0.3s,transform 0.3s;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.5s,transform 0.5s,border-color 0.3s;
+}
+.cert-card.visible{opacity:1;transform:translateY(0)}
+.cert-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.cert-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+}
+.cert-aws::before{background:linear-gradient(90deg,#FF9900,#FF6B00)}
+.cert-azure::before{background:linear-gradient(90deg,#0078D4,#50E6FF)}
+.cert-github::before{background:linear-gradient(90deg,#6e40c9,#9B59B6)}
+.cert-logo{
+  font-family:var(--font-mono);font-size:0.68rem;
+  color:var(--muted);letter-spacing:0.15em;
+  text-transform:uppercase;margin-bottom:1rem;
+}
+.cert-logo.aws{color:#FF9900}
+.cert-logo.azure{color:#50B3F5}
+.cert-logo.github{color:#9B59B6}
+.cert-name{
+  font-family:var(--font-display);font-size:1.2rem;
+  font-weight:600;letter-spacing:-0.01em;
+  line-height:1.3;margin-bottom:0.5rem;
+}
+.cert-code{
+  font-family:var(--font-mono);font-size:0.68rem;
+  color:var(--muted);letter-spacing:0.1em;
+}
+
+/* ACHIEVEMENTS */
+#achievements .achieve-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);border-radius:8px;overflow:hidden;
+  margin-top:4rem;
+}
+.achieve-item{
+  background:var(--surface);padding:3rem 2.5rem;
+  transition:background 0.2s;
+  opacity:0;transition:opacity 0.6s,background 0.2s;
+}
+.achieve-item.visible{opacity:1}
+.achieve-item:hover{background:var(--surface2)}
+.achieve-num{
+  font-family:var(--font-display);
+  font-size:clamp(2.5rem,5vw,4.5rem);
+  font-weight:700;line-height:1;color:var(--text);
+  margin-bottom:0.5rem;
+}
+.achieve-num em{
+  font-style:normal;
+  color:var(--accent);
+  font-size:0.55em;
+}
+.achieve-title{
+  font-size:1rem;font-weight:400;margin-bottom:0.5rem;
+}
+.achieve-sub{
+  font-size:0.85rem;color:var(--muted);font-weight:300;
+}
+
+/* BEYOND CODE */
+#beyond{background:var(--bg2)}
+.beyond-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;margin-top:4rem;
+}
+.beyond-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:2rem;
+  transition:border-color 0.3s,transform 0.3s;
+  opacity:0;transform:translateY(20px);
+  transition:opacity 0.5s,transform 0.5s,border-color 0.3s;
+}
+.beyond-card.visible{opacity:1;transform:translateY(0)}
+.beyond-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.beyond-icon{
+  font-size:2rem;margin-bottom:1.2rem;
+  display:block;
+}
+.beyond-title{
+  font-family:var(--font-display);font-size:1.5rem;
+  font-weight:600;letter-spacing:-0.01em;
+  margin-bottom:0.7rem;
+}
+.beyond-desc{
+  color:var(--muted2);font-size:0.88rem;
+  font-weight:300;line-height:1.7;
+}
+.beyond-desc strong{color:var(--text);font-weight:400}
+
+/* CONTACT */
+#contact{
+  text-align:center;padding:8rem 3rem 6rem;
+}
+.contact-sub{
+  color:var(--muted2);font-size:1.1rem;font-weight:300;
+  max-width:480px;margin:1.5rem auto 3rem;line-height:1.7;
+}
+.contact-links{
+  display:flex;justify-content:center;gap:16px;flex-wrap:wrap;
+  margin-bottom:5rem;
+}
+.contact-link{
+  font-family:var(--font-mono);font-size:0.72rem;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted2);text-decoration:none;
+  border:1px solid var(--border2);
+  padding:14px 28px;border-radius:3px;
+  transition:all 0.25s;display:flex;align-items:center;gap:8px;
+}
+.contact-link:hover{color:var(--accent);border-color:var(--accent)}
+.contact-location{
+  font-family:var(--font-mono);font-size:0.72rem;
+  color:var(--muted);letter-spacing:0.1em;
+}
+.contact-location span{color:var(--accent2)}
+
+/* FOOTER */
+footer{
+  padding:2rem 3rem;
+  border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:2;
+}
+.footer-copy{
+  font-family:var(--font-mono);font-size:0.65rem;
+  color:var(--muted);letter-spacing:0.1em;
+}
+.footer-copy span{color:var(--accent2)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(30px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeIn{
+  from{opacity:0}to{opacity:1}
+}
+@keyframes scrollDown{
+  0%{transform:scaleY(0);transform-origin:top}
+  50%{transform:scaleY(1);transform-origin:top}
+  51%{transform:scaleY(1);transform-origin:bottom}
+  100%{transform:scaleY(0);transform-origin:bottom}
+}
+
+.reveal{
+  opacity:0;transform:translateY(24px);
+  transition:opacity 0.7s,transform 0.7s;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:1.2rem 1.5rem}
+  .nav-links{display:none}
+  #hero{padding:0 1.5rem 4rem}
+  section{padding:5rem 1.5rem}
+  #about .about-grid{grid-template-columns:1fr;gap:3rem}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  #achievements .achieve-grid{grid-template-columns:1fr}
+  .hero-bottom{flex-direction:column;gap:2rem;align-items:flex-start}
+  footer{flex-direction:column;gap:1rem;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">V.J — Portfolio</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#certifications">Certs</a></li>
+    <li><a href="#beyond">Beyond Code</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Cloud Practice Lead · Montevideo, Uruguay</div>
+  <h1 class="hero-name">Vaideesh<br><em>J.</em></h1>
+  <div class="hero-role">Senior Engineer &amp; Practice Lead — <span>TCS Uruguay</span> &nbsp;/&nbsp; Building Cloud-Native LatAm</div>
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Transforming organisations into <strong>cloud-native</strong> ecosystems across Latin America. SRE owning payments infrastructure at <em>100,000+ user scale</em>. Building the next generation of cloud talent in Uruguay.
+    </p>
+    <div class="hero-ctas">
+      <a href="#experience" class="btn btn-primary">View My Work</a>
+      <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">About</div>
+  <h2 class="section-title reveal">Engineer. Leader.<br>Go-Getter.</h2>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm <strong>Vaideesh</strong> — a Senior Engineer and Cloud Practice Lead at TCS Uruguay. Originally from <em>Chennai, India</em>, I've spent the last four years building something meaningful in South America: a cloud practice, a team, and a life.</p>
+      <p>My day-to-day is owning the <strong>reliability and observability</strong> of payments applications that serve over 100,000 users — from Kubernetes pipelines to Python automations that have saved hundreds of engineering hours.</p>
+      <p>Beyond the infrastructure, I'm <strong>building the cloud ecosystem in LatAm</strong> — transforming non-cloud talent, running POCs, attracting clients, and growing a team that can execute at enterprise scale.</p>
+      <p>My philosophy is simple: <em>get the work done, no matter what</em>. That mindset — instilled by my father — is the operating system behind everything I build.</p>
+    </div>
+    <div class="stats-grid reveal">
+      <div class="stat-box">
+        <div class="stat-num">100<span>K+</span></div>
+        <div class="stat-label">Daily Users Served</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">40<span>K+</span></div>
+        <div class="stat-label">Daily Groups Managed</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">10<span>%</span></div>
+        <div class="stat-label">System Performance Gain</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">5<span>+</span></div>
+        <div class="stat-label">Cloud Certifications</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">4<span>yr</span></div>
+        <div class="stat-label">Based in Uruguay</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">15<span>+</span></div>
+        <div class="stat-label">Countries Explored</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Experience</div>
+  <h2 class="section-title reveal">Where I've<br>Built Things.</h2>
+  <div class="timeline">
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">2022 — Present</div>
+      <div class="timeline-role">Cloud Practice Lead &amp; Senior Engineer</div>
+      <div class="timeline-company">TCS Uruguay — Latam Cloud Services Practice</div>
+      <p class="timeline-desc">
+        Heading the Uruguay cloud service practice under the LatAm umbrella. Expanding TCS's cloud footprint, transforming talent, running enterprise POCs, and attracting clients to cloud-native architecture. Simultaneously serving as SRE with full ownership of healthcare payment applications supporting 100,000+ users and 40,000+ groups.
+      </p>
+      <div class="timeline-tags">
+        <span class="tag">AWS</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span>
+        <span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">Python</span>
+        <span class="tag">Jenkins</span><span class="tag">Practice Leadership</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">2021 — 2022</div>
+      <div class="timeline-role">Cloud &amp; DevOps Engineer</div>
+      <div class="timeline-company">TCS Uruguay — Cloud Migration &amp; Infrastructure</div>
+      <p class="timeline-desc">
+        Led mission-critical Windows server migrations to modern cloud infrastructure. Built and managed CI/CD pipelines using Jenkins. Drove containerisation adoption with Docker and Kubernetes. Automated infrastructure provisioning with Terraform and Ansible ensuring consistency across environments.
+      </p>
+      <div class="timeline-tags">
+        <span class="tag">Docker</span><span class="tag">Jenkins</span><span class="tag">Ansible</span>
+        <span class="tag">Terraform</span><span class="tag">Azure</span><span class="tag">ITIL</span>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-period">2020 — 2021</div>
+      <div class="timeline-role">Cloud Engineer — India</div>
+      <div class="timeline-company">TCS India — TCS Elevate · Wings Programme</div>
+      <p class="timeline-desc">
+        Joined TCS and immediately pursued cloud specialisation through the TCS Elevate Wings 1 and Wings 2 programmes. Gained deep expertise in AWS infrastructure, cloud resource management, and monitoring. Established the foundational cloud skills that enabled the Uruguay move.
+      </p>
+      <div class="timeline-tags">
+        <span class="tag">AWS</span><span class="tag">Cloud Practitioner</span>
+        <span class="tag">TCS Wings 1</span><span class="tag">TCS Wings 2</span><span class="tag">SQL / SSIS</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Technology</div>
+  <h2 class="section-title reveal">The Stack I<br>Run In Production.</h2>
+  <div class="skills-grid reveal">
+    <div class="skill-group">
+      <div class="skill-group-name">Cloud Platforms</div>
+      <div class="skill-items">
+        <span class="skill-item">AWS</span>
+        <span class="skill-item">Azure</span>
+        <span class="skill-item">GCP</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-name">Containers &amp; Orchestration</div>
+      <div class="skill-items">
+        <span class="skill-item">Docker</span>
+        <span class="skill-item">Kubernetes</span>
+        <span class="skill-item">Argo CD</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-name">Infrastructure as Code</div>
+      <div class="skill-items">
+        <span class="skill-item">Terraform</span>
+        <span class="skill-item">Ansible</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-name">CI / CD Pipelines</div>
+      <div class="skill-items">
+        <span class="skill-item">Jenkins</span>
+        <span class="skill-item">GitHub Actions</span>
+        <span class="skill-item">Argo CD</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-name">Observability</div>
+      <div class="skill-items">
+        <span class="skill-item">Grafana</span>
+        <span class="skill-item">Prometheus</span>
+        <span class="skill-item">Splunk</span>
+      </div>
+    </div>
+    <div class="skill-group">
+      <div class="skill-group-name">Languages &amp; Data</div>
+      <div class="skill-items">
+        <span class="skill-item">Python</span>
+        <span class="skill-item">SQL</span>
+        <span class="skill-item">SSIS</span>
+        <span class="skill-item">SSRS</span>
+        <span class="skill-item">Git</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CERTIFICATIONS -->
+<section id="certifications">
+  <div class="section-label">Certifications</div>
+  <h2 class="section-title reveal">Certified Across<br>Every Major Cloud.</h2>
+  <div class="certs-grid">
+    <div class="cert-card cert-aws">
+      <div class="cert-logo aws">Amazon Web Services</div>
+      <div class="cert-name">Solutions Architect Associate</div>
+      <div class="cert-code">SAA-C03</div>
+    </div>
+    <div class="cert-card cert-aws">
+      <div class="cert-logo aws">Amazon Web Services</div>
+      <div class="cert-name">Developer Associate</div>
+      <div class="cert-code">DVA-C02</div>
+    </div>
+    <div class="cert-card cert-aws">
+      <div class="cert-logo aws">Amazon Web Services</div>
+      <div class="cert-name">AI Practitioner</div>
+      <div class="cert-code">AIF-C01</div>
+    </div>
+    <div class="cert-card cert-aws">
+      <div class="cert-logo aws">Amazon Web Services</div>
+      <div class="cert-name">Cloud Practitioner</div>
+      <div class="cert-code">CLF-C02</div>
+    </div>
+    <div class="cert-card cert-azure">
+      <div class="cert-logo azure">Microsoft Azure</div>
+      <div class="cert-name">Azure Fundamentals</div>
+      <div class="cert-code">AZ-900</div>
+    </div>
+    <div class="cert-card cert-github">
+      <div class="cert-logo github">GitHub</div>
+      <div class="cert-name">GitHub Foundations</div>
+      <div class="cert-code">GitHub Certified</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <div class="section-label">Impact</div>
+  <h2 class="section-title reveal">Numbers That<br>Mean Something.</h2>
+  <div class="achieve-grid">
+    <div class="achieve-item">
+      <div class="achieve-num">100<em>K+</em></div>
+      <div class="achieve-title">Users on Production Systems</div>
+      <div class="achieve-sub">Healthcare payment applications under full SRE ownership, running daily without compromise</div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">10<em>%</em></div>
+      <div class="achieve-title">System Performance Uplift</div>
+      <div class="achieve-sub">Achieved through proactive monitoring and performance-tuning strategies using Grafana + Prometheus</div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">8<em>hrs</em></div>
+      <div class="achieve-title">Saved Per Week via Automation</div>
+      <div class="achieve-sub">Python automation scripts deployed across CI/CD and infrastructure workflows, reclaiming team bandwidth</div>
+    </div>
+    <div class="achieve-item">
+      <div class="achieve-num">0<em>→1</em></div>
+      <div class="achieve-title">Cloud Practice Built from Scratch</div>
+      <div class="achieve-sub">Grew TCS Uruguay's cloud capability from zero — talent, pipeline, POCs, and clients — in under two years</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BEYOND CODE -->
+<section id="beyond">
+  <div class="section-label">Beyond the Code</div>
+  <h2 class="section-title reveal">The Other Side<br>of the Engineer.</h2>
+  <div class="beyond-grid">
+    <div class="beyond-card">
+      <span class="beyond-icon">🏏</span>
+      <div class="beyond-title">Cricket Across Continents</div>
+      <p class="beyond-desc">
+        Started playing cricket at age 10 in Chennai. Captained my school team, played for Chennai Districts and my college XI. Now I represent the <strong>Uruguayan national cricket team</strong> — proof that sport, like cloud, knows no borders.
+      </p>
+    </div>
+    <div class="beyond-card">
+      <span class="beyond-icon">🏃</span>
+      <div class="beyond-title">Runner &amp; Gym Guy</div>
+      <p class="beyond-desc">
+        Fitness isn't a hobby — it's infrastructure for the mind. I run and lift because the same discipline that gets you to the finish line gets you through a 2am incident. <strong>Mental toughness is a deployable skill.</strong>
+      </p>
+    </div>
+    <div class="beyond-card">
+      <span class="beyond-icon">✈️</span>
+      <div class="beyond-title">15+ Countries &amp; Counting</div>
+      <p class="beyond-desc">
+        Covered <strong>15 countries across Europe</strong> in my teens, plus Malaysia and Sri Lanka. Now exploring LatAm — Uruguay, Argentina, Brazil. Every trip rewires how I think about systems, people, and scale.
+      </p>
+    </div>
+    <div class="beyond-card">
+      <span class="beyond-icon">📚</span>
+      <div class="beyond-title">1 Hour a Day, Every Day</div>
+      <p class="beyond-desc">
+        One hour of deliberate upskilling — every single day without exception. Recently added books to the mix. <strong>Compounding applies to knowledge as much as infrastructure.</strong> I treat learning as a non-negotiable SLA.
+      </p>
+    </div>
+    <div class="beyond-card">
+      <span class="beyond-icon">🚗</span>
+      <div class="beyond-title">Car Enthusiast</div>
+      <p class="beyond-desc">
+        Road trips across Argentina, Brazil and Uruguay have a different quality when you love what you're driving in. Cars are architecture on wheels — every design decision a trade-off between performance and reliability.
+      </p>
+    </div>
+    <div class="beyond-card">
+      <span class="beyond-icon">🌎</span>
+      <div class="beyond-title">Expat Building in LatAm</div>
+      <p class="beyond-desc">
+        Four years in Montevideo, <strong>building from zero</strong> — a professional network, a cricket team, a cloud practice, a life. The expat experience is the best leadership training program that doesn't exist in any university.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label" style="justify-content:center">Contact</div>
+  <h2 class="section-title reveal" style="text-align:center">Let's Build<br>Something Together.</h2>
+  <p class="contact-sub">Whether you're a startup expanding to LatAm, an enterprise evaluating cloud, or a student looking to break into cloud engineering — let's talk.</p>
+  <div class="contact-links">
+    <a href="https://linkedin.com/in/vaideesh" class="contact-link" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+      LinkedIn
+    </a>
+    <a href="mailto:vaideesh@email.com" class="contact-link">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      Email Me
+    </a>
+    <a href="https://github.com/vaideesh" class="contact-link" target="_blank">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg>
+      GitHub
+    </a>
+  </div>
+  <div class="contact-location">
+    Currently based in <span>Montevideo, Uruguay</span> &nbsp;·&nbsp; Originally from <span>Chennai, India</span>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2025 Vaideesh J &nbsp;·&nbsp; <span>Cloud Practice Lead · TCS Uruguay</span></div>
+  <div class="footer-copy">Built with precision &nbsp;·&nbsp; <span>Montevideo, UY</span></div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animateRing(){
+  rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a,button,.skill-item,.cert-card,.beyond-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.transform='translate(-50%,-50%) scale(2.5)';
+    ring.style.width='60px';ring.style.height='60px';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.transform='translate(-50%,-50%) scale(1)';
+    ring.style.width='36px';ring.style.height='36px';
+  });
+});
+
+// NAV SCROLL
+window.addEventListener('scroll',()=>{
+  document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);
+  const docH=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('progress').style.width=(window.scrollY/docH*100)+'%';
+});
+
+// INTERSECTION OBSERVER
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting) e.target.classList.add('visible');
+  });
+},{threshold:0.1,rootMargin:'0px 0px -60px 0px'});
+
+document.querySelectorAll('.reveal,.timeline-item,.cert-card,.achieve-item,.beyond-card').forEach(el=>obs.observe(el));
+
+// STAGGER CERTS
+document.querySelectorAll('.cert-card').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.08)+'s';
+});
+document.querySelectorAll('.beyond-card').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.07)+'s';
+});
+document.querySelectorAll('.achieve-item').forEach((c,i)=>{
+  c.style.transitionDelay=(i*0.1)+'s';
+});
+</script>
+</body>
+</html>
